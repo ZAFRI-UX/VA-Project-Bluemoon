@@ -1,6 +1,6 @@
-# BlueMoon: 2021 — System Hacking Report
+# BlueMoon: 2021 - System Hacking Report
 
-**Week 3 Task — Perform System Hacking & Report/Walkthrough**
+**Week 3 Task - Perform System Hacking & Report/Walkthrough**
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@
 
 The goal here is to get **root access** on the BlueMoon: 2021 VulnHub machine and write up the whole attack chain, following the system hacking steps from the Week 3 lecture:
 
-**Reconnaissance → Scanning → Gaining Access → Escalate Privileges → Maintain Access → Clear Tracks**
+**Reconnaissance -> Scanning -> Gaining Access -> Escalate Privileges -> Maintain Access -> Clear Tracks**
 
 ## 2. Target Information
 
@@ -42,7 +42,7 @@ Then I used `netdiscover` to find other live hosts on the subnet. Two unfamiliar
 
 ## 4. Scanning
 
-I ran a version/service scan on `192.168.56.103`, which confirmed it as the BlueMoon:2021 target — Apache/2.4.38 (Debian) on port 80, with the HTTP title even showing the box name directly.
+I ran a version/service scan on `192.168.56.103`, which confirmed it as the BlueMoon:2021 target - Apache/2.4.38 (Debian) on port 80, with the HTTP title even showing the box name directly.
 
 ```
 nmap -sC -sV -Pn -vv -n 192.168.56.103
@@ -57,8 +57,8 @@ Running `gobuster` with a medium wordlist and image file extensions turned up a 
 
 ```
 gobuster dir -u http://192.168.56.103 \
-  --wordlist /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt \
-  -x php,txt,html,png,jpg -t 40
+ --wordlist /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt \
+ -x php,txt,html,png,jpg -t 40
 ```
 
 ![Figure 4: gobuster finding the hidden /hidden_text path](evidence/fig04-gobuster-hidden-path.png)
@@ -86,8 +86,8 @@ Logging into FTP with those credentials worked right away:
 
 The FTP folder had two text files:
 
-![Figure 8: FTP directory listing — information.txt and p_lists.txt](evidence/fig08-ftp-dir-listing.png)
-*Figure 8: FTP directory listing — information.txt and p_lists.txt*
+![Figure 8: FTP directory listing - information.txt and p_lists.txt](evidence/fig08-ftp-dir-listing.png)
+*Figure 8: FTP directory listing - information.txt and p_lists.txt*
 
 `information.txt` mentioned a user called **robin** and pointed to a password list, `p_lists.txt`, with about 30 candidate passwords:
 
@@ -111,11 +111,11 @@ The password `k4rv3ndh4nh4ck3r` worked, and SSH login as `robin` succeeded:
 The first flag was sitting right in robin's home folder:
 
 ![Figure 12: User-1 flag](evidence/fig12-user1-flag.png)
-*Figure 12: User-1 flag — `Fl4g{u5er1r34ch3d5ucc355fully}`*
+*Figure 12: User-1 flag - `Fl4g{u5er1r34ch3d5ucc355fully}`*
 
-## 6. Privilege Escalation — robin → jerry
+## 6. Privilege Escalation - robin -> jerry
 
-Inside robin's project folder, `sudo -l` showed robin could run a script, `feedback.sh`, as user **jerry** with no password. Reading the script revealed it passed user input straight into an unsanitised shell command (`$feedback`) — a classic **command injection** bug:
+Inside robin's project folder, `sudo -l` showed robin could run a script, `feedback.sh`, as user **jerry** with no password. Reading the script revealed it passed user input straight into an unsanitised shell command (`$feedback`) - a classic **command injection** bug:
 
 ![Figure 13: feedback.sh source code and sudo -l showing NOPASSWD access as jerry](evidence/fig13-feedbacksh-sudo-l.png)
 *Figure 13: feedback.sh source code and sudo -l showing NOPASSWD access as jerry*
@@ -131,15 +131,15 @@ Enter You FeedBack About This Target Machine : /bin/bash
 ![Figure 14: whoami confirming the shell now runs as jerry](evidence/fig14-shell-as-jerry.png)
 *Figure 14: whoami confirming the shell now runs as jerry*
 
-## 7. Privilege Escalation — jerry → root
+## 7. Privilege Escalation - jerry -> root
 
-Checking jerry's groups with `id` showed jerry was in the **docker** group — a well-known way to escalate privileges, since Docker containers run as root by default. The second flag was also here, in jerry's home folder:
+Checking jerry's groups with `id` showed jerry was in the **docker** group - a well-known way to escalate privileges, since Docker containers run as root by default. The second flag was also here, in jerry's home folder:
 
 ![Figure 15: id showing jerry is in the docker group](evidence/fig15-jerry-docker-group.png)
 *Figure 15: id showing jerry is in the docker group*
 
 ![Figure 16: User-2 flag](evidence/fig16-user2-flag.png)
-*Figure 16: User-2 flag — `Fl4g{Y0ur34ch3du53r25uc355ful1y}`*
+*Figure 16: User-2 flag - `Fl4g{Y0ur34ch3du53r25uc355ful1y}`*
 
 I abused the docker group membership by mounting the host's root filesystem into a minimal alpine container and chrooting into it, which gave me a root shell on the host itself:
 
@@ -150,10 +150,10 @@ docker run -v /:/mnt --rm -it alpine chroot /mnt sh
 `whoami` and `id` confirmed root, and the final flag came from `/root`:
 
 ![Figure 17: root shell obtained via docker group abuse](evidence/fig17-docker-root-shell.png)
-*Figure 17: root shell obtained via docker group abuse — whoami/id confirm uid=0(root)*
+*Figure 17: root shell obtained via docker group abuse - whoami/id confirm uid=0(root)*
 
 ![Figure 18: Root flag](evidence/fig18-root-flag.png)
-*Figure 18: Root flag — `Fl4g{r00t-H4ckTh3P14n3t0nc34g41n}`*
+*Figure 18: Root flag - `Fl4g{r00t-H4ckTh3P14n3t0nc34g41n}`*
 
 ## 8. Flags Summary
 
